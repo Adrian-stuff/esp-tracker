@@ -203,7 +203,7 @@ function renderAttendance(rows) {
     const li = document.createElement("li");
     const t = new Date(r.recorded_at);
     li.innerHTML = `<span>${r.cards?.child_name || r.card_uid} tapped ${r.direction}</span>` +
-      `<time>${t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>`;
+      `<time>${t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Manila" })}</time>`;
     ul.appendChild(li);
   });
 }
@@ -447,12 +447,12 @@ function renderAttendanceDays(taps) {
   const groups = {};
   taps.forEach(t => {
     const d = new Date(t.recorded_at);
-    const day = d.toISOString().slice(0, 10);
+    const day = d.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }); // YYYY-MM-DD, Manila day
     const key = `${t.card_uid}||${day}`;
     if (!groups[key]) {
       groups[key] = {
         name: t.cards?.child_name || t.card_uid,
-        day, dayLabel: d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }),
+        day, dayLabel: d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Manila" }),
         first: d, last: d, count: 0,
       };
     }
@@ -474,11 +474,11 @@ function renderAttendanceDays(taps) {
   shown.forEach(g => {
     const el = document.createElement("div");
     el.className = "att-day";
-    const timeFmt = { hour: "2-digit", minute: "2-digit" };
+    const timeFmt = { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Manila" };
     el.innerHTML = `
       <span class="aname">${g.name}</span>
       <span class="aday">${g.dayLabel}</span>
-      <span class="atime">In ${g.first.toLocaleTimeString([], timeFmt)} – Out ${g.last.toLocaleTimeString([], timeFmt)}</span>
+      <span class="atime">In ${g.first.toLocaleTimeString([], timeFmt)} – Out ${g.count > 1 ? g.last.toLocaleTimeString([], timeFmt) : "—"}</span>
       <span class="acount">${g.count} tap${g.count !== 1 ? "s" : ""}</span>`;
     box.appendChild(el);
   });
